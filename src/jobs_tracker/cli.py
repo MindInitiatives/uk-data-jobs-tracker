@@ -79,7 +79,7 @@ def _collect(api_key: str, pages: int, output: Path) -> int:
     if run.adverts_file:
         print(f"Adverts file: {run.adverts_file}")
     else:
-        print("No adverts file written: every term failed.", file=sys.stderr)
+        print("Adverts file not changed: nothing new to save.", file=sys.stderr)
     print(f"Summary file: {run.summary_file}")
 
     failed = [outcome.term for outcome in run.outcomes if not outcome.ok]

@@ -21,6 +21,11 @@ uv run jobs-tracker collect --pages 1               # live calls, saves to data/
 uv run pytest
 ```
 
+## Daily collection
+
+A scheduled GitHub Action in a separate private repo runs `collect` each morning. The workflow and
+the setup steps are in [deploy/data-repo/](deploy/data-repo/README.md).
+
 ## Findings
 
 None yet. This section stays empty until there is enough real data to support it.

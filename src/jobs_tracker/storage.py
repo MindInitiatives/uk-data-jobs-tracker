@@ -1,7 +1,7 @@
 """Save one day's collection as Parquet files.
 
 There is one adverts file and one summary file per UTC day. Running again on the same day replaces
-the rows of the terms in the new run and keeps the rows of any other term.
+the rows of a term only if the new result for it is at least as complete as the saved one.
 """
 
 import json
@@ -39,6 +39,10 @@ def adverts_path(folder: Path, collected_at: datetime) -> Path:
 
 def summary_path(folder: Path, collected_at: datetime) -> Path:
     return folder / "runs" / f"{collected_at.date().isoformat()}.parquet"
+
+
+# How complete a term's saved result is. A less complete one never replaces a more complete one.
+NOTHING, PARTIAL, COMPLETE = 0, 1, 2
 
 
 def has_job_id(advert: dict[str, Any]) -> bool:
@@ -83,18 +87,25 @@ def replace_terms(
                 [list(column) for column in zip(*rows, strict=True)],
             )
         try:
-            connection.table("day").write_parquet(str(temporary))
+            # zstd level 19 writes more slowly than the default, but the files are far smaller.
+            connection.execute(
+                "COPY day TO ? (FORMAT parquet, COMPRESSION zstd, COMPRESSION_LEVEL 19)",
+                [str(temporary)],
+            )
             os.replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
 
 
-def terms_saved_ok(path: Path) -> set[str]:
-    """Terms that the summary file already records as successful."""
+def saved_completeness(path: Path) -> dict[str, int]:
+    """How complete each term is, according to the summary file."""
     if not path.exists():
-        return set()
+        return {}
     with duckdb.connect() as connection:
         found = connection.execute(
-            "SELECT search_term FROM read_parquet(?) WHERE status = 'ok'", [str(path)]
+            "SELECT search_term, status, rows_saved FROM read_parquet(?)", [str(path)]
         ).fetchall()
-    return {term for (term,) in found}
+    return {
+        term: COMPLETE if status == "ok" else PARTIAL if rows_saved else NOTHING
+        for term, status, rows_saved in found
+    }

@@ -13,7 +13,7 @@ from jobs_tracker import collect as collect_module
 from jobs_tracker import storage
 from jobs_tracker.collect import collect
 from jobs_tracker.config import SEARCH_TERMS
-from jobs_tracker.reed import search
+from jobs_tracker.reed import SearchResult, search
 
 KEY = "invented-secret-key"
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "reed_search.json").read_text())
@@ -202,3 +202,65 @@ def test_an_interrupted_write_leaves_the_old_file(reed, tmp_path, monkeypatch, n
 
     assert target.read_bytes() == before
     assert list(tmp_path.rglob("*.tmp")) == []
+
+
+def numbered(count):
+    return [{"jobId": number} for number in range(count)]
+
+
+def test_reaching_the_page_limit_fails_the_term_but_saves_its_rows(reed, tmp_path):
+    reed[FAILING] = numbered(100)  # the fake reports 110 results
+    run = collect(KEY, 1, tmp_path, now=MORNING)
+
+    outcome = next(o for o in run.outcomes if o.term == FAILING)
+    assert not outcome.ok
+    summary = by_term(run.summary_file)[FAILING]
+    assert summary["status"] == "failed"
+    assert (summary["rows_saved"], summary["total_results"]) == (100, 110)
+    assert summary["error"].startswith("Reached the page limit: fetched 100 of 110 results.")
+    assert sum(row["search_term"] == FAILING for row in read(run.adverts_file)) == 100
+
+
+def test_a_short_page_below_the_total_is_not_the_page_limit(reed, tmp_path):
+    reed[FAILING] = numbered(99)  # fewer than a full page, though the fake reports 109
+    run = collect(KEY, 1, tmp_path, now=MORNING)
+    assert all(o.ok for o in run.outcomes)
+
+
+def test_a_full_last_page_that_reaches_the_total_is_ok(monkeypatch, reed, tmp_path):
+    result = SearchResult(total_results=100, adverts=numbered(100))
+    monkeypatch.setattr(collect_module, "search", lambda *args: result)
+    run = collect(KEY, 1, tmp_path, now=MORNING)
+    assert all(o.ok for o in run.outcomes)
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "status", "rows"),
+    [
+        (ADVERTS, numbered(100), "ok", len(ADVERTS)),  # capped does not replace complete
+        (numbered(100), 500, "failed", 100),  # an error does not replace capped
+        (numbered(100), ADVERTS, "ok", len(ADVERTS)),  # complete replaces capped
+        (500, numbered(100), "failed", 100),  # capped replaces an error
+    ],
+)
+def test_a_rerun_never_replaces_a_fuller_result(reed, tmp_path, first, second, status, rows):
+    reed[FAILING] = first
+    collect(KEY, 1, tmp_path, now=MORNING)
+    reed[FAILING] = second
+    run = collect(KEY, 1, tmp_path, now=EVENING)
+
+    summary = by_term(tmp_path / "runs" / "2026-01-15.parquet")[FAILING]
+    assert (summary["status"], summary["rows_saved"]) == (status, rows)
+    saved = read(tmp_path / "2026-01-15.parquet")
+    assert sum(row["search_term"] == FAILING for row in saved) == rows
+    assert run.summary_file.exists()
+
+
+def test_files_are_compressed_with_zstd(reed, tmp_path):
+    run = collect(KEY, 1, tmp_path, now=MORNING)
+    for path in (run.adverts_file, run.summary_file):
+        with duckdb.connect() as connection:
+            codecs = connection.execute(
+                "SELECT DISTINCT compression FROM parquet_metadata(?)", [str(path)]
+            ).fetchall()
+        assert codecs == [("ZSTD",)]
