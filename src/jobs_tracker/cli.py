@@ -4,21 +4,57 @@ import argparse
 import sys
 
 from jobs_tracker.config import SEARCH_TERMS, MissingSettingError, load_settings
+from jobs_tracker.reed import DEFAULT_MAX_PAGES, ReedError, search
+
+PREVIEW_LINES = 5
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobs-tracker")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="confirm that the Reed API key is set")
-    parser.parse_args(argv)
+    fetch = commands.add_parser("fetch", help="fetch adverts for one search term, saving nothing")
+    fetch.add_argument("term", help='search term, for example "data analyst"')
+    fetch.add_argument(
+        "--pages",
+        type=_positive_int,
+        default=DEFAULT_MAX_PAGES,
+        help="most pages of 100 adverts to fetch (default: %(default)s)",
+    )
+    args = parser.parse_args(argv)
 
     try:
-        load_settings()
+        settings = load_settings()
     except MissingSettingError as error:
         print(error, file=sys.stderr)
         return 1
-    print(f"Reed API key is set. {len(SEARCH_TERMS)} search terms configured.")
+
+    if args.command == "check":
+        print(f"Reed API key is set. {len(SEARCH_TERMS)} search terms configured.")
+        return 0
+    return _fetch(settings.reed_api_key, args.term, args.pages)
+
+
+def _fetch(api_key: str, term: str, pages: int) -> int:
+    try:
+        result = search(api_key, term, pages)
+    except ReedError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    print(f"Total results: {result.total_results}")
+    print(f"Fetched: {len(result.adverts)}")
+    for advert in result.adverts[:PREVIEW_LINES]:
+        fields = ("jobTitle", "employerName", "locationName")
+        print(" | ".join(str(advert.get(name) or "(not given)") for name in fields))
     return 0
+
+
+def _positive_int(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
 
 
 if __name__ == "__main__":

@@ -2,8 +2,8 @@
 
 Tick a milestone only after it has been reviewed and approved.
 
-- [ ] **0. Starter.** Environment works, checks pass, first commit pushed, CI is green.
-- [ ] **1. Reed client.** Fetch one search term with paging, retries and safe errors. One small
+- [x] **0. Starter.** Environment works, checks pass, first commit pushed, CI is green.
+- [x] **1. Reed client.** Fetch one search term with paging, retries and safe errors. One small
       live run checked by hand.
 - [ ] **2. Raw storage.** Save every search term to monthly parquet files with the collection time.
       Running twice on one day must not double the data.
@@ -26,5 +26,6 @@ Tick a milestone only after it has been reviewed and approved.
 - We collect a limited number of pages per term. "Last seen" means last seen in our results. It does
   not mean that the vacancy closed.
 - Agencies often post the same role more than once.
-- When an employer hides the salary on Reed, the API returns no salary fields for that advert.
+- Hidden salaries arrive as `null` in Reed's salary fields, and some salaries arrive as 0. Treat
+  both as missing from staging onwards.
 - Six weeks of data supports a snapshot, not a trend.

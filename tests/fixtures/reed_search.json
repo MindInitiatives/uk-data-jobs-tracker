@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "jobId": 1,
+      "employerName": "Invented Analytics Ltd",
+      "jobTitle": "Data Analyst",
+      "locationName": "Testford",
+      "minimumSalary": 30000.0,
+      "maximumSalary": 35000.0,
+      "currency": "GBP",
+      "jobDescription": "An invented advert with a salary."
+    },
+    {
+      "jobId": 2,
+      "employerName": "Made Up Recruitment",
+      "jobTitle": "Junior Data Analyst",
+      "locationName": "Sampleton",
+      "jobDescription": "An invented advert with the salary fields left out."
+    },
+    {
+      "jobId": 3,
+      "employerName": "Placeholder Council",
+      "jobTitle": "Insight Analyst",
+      "locationName": "Mockbury",
+      "minimumSalary": null,
+      "maximumSalary": null,
+      "jobDescription": "An invented advert with null salary fields."
+    }
+  ],
+  "totalResults": 3
+}

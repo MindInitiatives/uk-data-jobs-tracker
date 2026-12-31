@@ -16,6 +16,7 @@ You need [uv](https://docs.astral.sh/uv/) and a free [Reed API key](https://www.
 uv sync
 cp .env.example .env      # then add your Reed API key
 uv run jobs-tracker check
+uv run jobs-tracker fetch "data analyst" --pages 1   # live call, saves nothing
 uv run pytest
 ```
 
