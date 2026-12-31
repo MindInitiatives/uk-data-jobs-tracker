@@ -1,0 +1,29 @@
+[project]
+name = "uk-data-jobs-tracker"
+version = "0.1.0"
+description = "Collects UK data and AI job adverts and reports which skills employers ask for."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["python-dotenv>=1.0"]
+
+[project.scripts]
+jobs-tracker = "jobs_tracker.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobs_tracker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
