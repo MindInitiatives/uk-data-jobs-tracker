@@ -5,6 +5,7 @@ description = "Collects UK data and AI job adverts and reports which skills empl
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "duckdb>=2.0.1",
     "httpx>=0.29.0",
     "python-dotenv>=1.0",
 ]

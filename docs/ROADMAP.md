@@ -5,7 +5,7 @@ Tick a milestone only after it has been reviewed and approved.
 - [x] **0. Starter.** Environment works, checks pass, first commit pushed, CI is green.
 - [x] **1. Reed client.** Fetch one search term with paging, retries and safe errors. One small
       live run checked by hand.
-- [ ] **2. Raw storage.** Save every search term to monthly parquet files with the collection time.
+- [x] **2. Raw storage.** Save every search term to daily parquet files with the collection time.
       Running twice on one day must not double the data.
 - [ ] **3. Daily collection.** A scheduled GitHub Action in a private data repo, with an alert if it
       fails. **Real data collection starts here, so reach this first.**

@@ -104,8 +104,8 @@ def test_page_delay_is_configurable():
 def test_adverts_are_returned_as_sent():
     result = FakeReed(httpx.Response(200, json=FIXTURE)).search()
     assert result.adverts == FIXTURE["results"]
-    assert "minimumSalary" not in result.adverts[1]
-    assert result.adverts[2]["minimumSalary"] is None
+    assert result.adverts[1]["minimumSalary"] is None
+    assert result.adverts[2]["minimumSalary"] == 0
 
 
 @pytest.mark.parametrize(

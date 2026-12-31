@@ -17,6 +17,7 @@ uv sync
 cp .env.example .env      # then add your Reed API key
 uv run jobs-tracker check
 uv run jobs-tracker fetch "data analyst" --pages 1   # live call, saves nothing
+uv run jobs-tracker collect --pages 1               # live calls, saves to data/raw/
 uv run pytest
 ```
 

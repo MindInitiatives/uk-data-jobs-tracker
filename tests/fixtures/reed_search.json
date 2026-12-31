@@ -15,16 +15,18 @@
       "employerName": "Made Up Recruitment",
       "jobTitle": "Junior Data Analyst",
       "locationName": "Sampleton",
-      "jobDescription": "An invented advert with the salary fields left out."
+      "minimumSalary": null,
+      "maximumSalary": null,
+      "jobDescription": "An invented advert with a hidden salary."
     },
     {
       "jobId": 3,
       "employerName": "Placeholder Council",
       "jobTitle": "Insight Analyst",
       "locationName": "Mockbury",
-      "minimumSalary": null,
-      "maximumSalary": null,
-      "jobDescription": "An invented advert with null salary fields."
+      "minimumSalary": 0.0,
+      "maximumSalary": 0.0,
+      "jobDescription": "An invented advert with a salary of zero."
     }
   ],
   "totalResults": 3
